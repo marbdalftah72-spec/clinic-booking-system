@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام إدارة الحجوزات | عيادات وصالونات وملاعب</title>
+<meta name="description" content="نظام إدارة حجوزات للعيادات والصالونات والملاعب في مصر - يعمل بدون سيرفر ويحفظ البيانات محليا">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="app-title" id="appTitle">نظام إدارة الحجوزات</h1>
+        <p class="app-subtitle" id="businessNameDisplay">اسم النشاط التجاري</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-ghost" id="btnToday">اليوم</button>
+      <button type="button" class="btn btn-primary" id="btnNewBookingHeader">حجز جديد</button>
+    </div>
+  </div>
+
+  <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي">
+    <button type="button" class="nav-btn nav-btn-active" data-view="dashboard">لوحة اليوم</button>
+    <button type="button" class="nav-btn" data-view="calendar">التقويم الأسبوعي</button>
+    <button type="button" class="nav-btn" data-view="bookings">كل الحجوزات</button>
+    <button type="button" class="nav-btn" data-view="customers">العملاء</button>
+    <button type="button" class="nav-btn" data-view="services">الخدمات</button>
+    <button type="button" class="nav-btn" data-view="resources">الموارد</button>
+    <button type="button" class="nav-btn" data-view="stats">الإحصائيات</button>
+    <button type="button" class="nav-btn" data-view="settings">الإعدادات والبيانات</button>
+  </nav>
+</header>
+
+<main class="app-main" id="appMain">
+
+  <!-- لوحة اليوم -->
+  <section class="view view-active" id="view-dashboard" data-view-panel="dashboard">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">حجوزات اليوم</h2>
+        <p class="view-desc" id="dashboardDateLabel">-</p>
+      </div>
+      <div class="view-actions">
+        <input type="date" class="input" id="dashboardDate">
+        <select class="input" id="todayStatusFilter">
+          <option value="all">كل الحالات</option>
+          <option value="confirmed">مؤكد</option>
+          <option value="attended">حضر</option>
+          <option value="noshow">لم يحضر</option>
+          <option value="cancelled">ملغي</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats-grid stats-grid-4">
+      <div class="stat-card">
+        <span class="stat-label">حجوزات اليوم</span>
+        <strong class="stat-value" id="todayCount">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">إيراد اليوم المتوقع</span>
+        <strong class="stat-value"><span id="todayRevenue">0</span> جنيه</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">تم حضورهم</span>
+        <strong class="stat-value" id="todayAttended">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">قادمة اليوم</span>
+        <strong class="stat-value" id="todayUpcoming">0</strong>
+      </div>
+    </div>
+
+    <div class="empty-state hidden" id="todayEmptyState">
+      <p class="empty-title">لا توجد حجوزات في هذا اليوم</p>
+      <p class="empty-text">أضف أول حجز من زر حجز جديد</p>
+      <button type="button" class="btn btn-primary" id="btnNewBookingEmpty">إضافة حجز</button>
+    </div>
+
+    <div class="cards-list" id="todayBookingsList"></div>
+  </section>
+
+  <!-- التقويم الأسبوعي -->
+  <section class="view" id="view-calendar" data-view-panel="calendar">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">التقويم الأسبوعي</h2>
+        <p class="view-desc" id="weekRangeLabel">-</p>
+      </div>
+      <div class="view-actions">
+        <button type="button" class="btn btn-outline" id="btnPrevWeek">الأسبوع السابق</button>
+        <button type="button" class="btn btn-outline" id="btnThisWeek">هذا الأسبوع</button>
+        <button type="button" class="btn btn-outline" id="btnNextWeek">الأسبوع التالي</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label class="field">
+        <span class="field-label">تصفية حسب المورد</span>
+        <select class="input" id="calendarResourceFilter">
+          <option value="all">كل الموارد</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="status-dot status-confirmed"></span> مؤكد</span>
+      <span class="legend-item"><span class="status-dot status-attended"></span> حضر</span>
+      <span class="legend-item"><span class="status-dot status-noshow"></span> لم يحضر</span>
+      <span class="legend-item"><span class="status-dot status-cancelled"></span> ملغي</span>
+    </div>
+
+    <div class="weekly-calendar" id="weeklyCalendar"></div>
+  </section>
+
+  <!-- كل الحجوزات -->
+  <section class="view" id="view-bookings" data-view-panel="bookings">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">كل الحجوزات</h2>
+        <p class="view-desc">بحث وتصفية وتعديل وإلغاء</p>
+      </div>
+      <div class="view-actions">
+        <button type="button" class="btn btn-primary" id="btnNewBookingBookings">حجز جديد</button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <label class="field field-grow">
+        <span class="field-label">بحث باسم العميل أو رقم الهاتف أو الخدمة</span>
+        <input type="search" class="input" id="bookingSearch" placeholder="ابحث هنا">
+      </label>
+      <label class="field">
+        <span class="field-label">من تاريخ</span>
+        <input type="date" class="input" id="bookingDateFrom">
+      </label>
+      <label class="field">
+        <span class="field-label">إلى تاريخ</span>
+        <input type="date" class="input" id="bookingDateTo">
+      </label>
+      <label class="field">
+        <span class="field-label">الحالة</span>
+        <select class="input" id="bookingStatusFilter">
+          <option value="all">كل الحالات</option>
+          <option value="confirmed">مؤكد</option>
+          <option value="attended">حضر</option>
+          <option value="noshow">لم يحضر</option>
+          <option value="cancelled">ملغي</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">المورد</span>
+        <select class="input" id="bookingResourceFilter">
+          <option value="all">كل الموارد</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">الترتيب</span>
+        <select class="input" id="bookingSort">
+          <option value="dateAsc">الأقرب أولا</option>
+          <option value="dateDesc">الأحدث أولا</option>
+          <option value="priceDesc">السعر: الأعلى أولا</option>
+          <option value="priceAsc">السعر: الأقل أولا</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="results-count" id="bookingsCount">0 حجز</p>
+    <div class="empty-state hidden" id="bookingsEmptyState">
+      <p class="empty-title">لا توجد حجوزات مطابقة</p>
+      <p class="empty-text">غيّر عوامل التصفية أو أضف حجزا جديدا</p>
+    </div>
+    <div class="cards-list" id="bookingsList"></div>
+  </section>
+
+  <!-- العملاء -->
+  <section class="view" id="view-customers" data-view-panel="customers">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">العملاء</h2>
+        <p class="view-desc">بيانات العملاء وسجل حجوزات كل عميل</p>
+      </div>
+      <div class="view-actions">
+        <button type="button" class="btn btn-primary" id="btnAddCustomer">إضافة عميل</button>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <label class="field field-grow">
+        <span class="field-label">بحث بالاسم أو رقم الهاتف</span>
+        <input type="search" class="input" id="customerSearch" placeholder="ابحث عن عميل">
+      </label>
+    </div>
+
+    <p class="results-count" id="customersCount">0 عميل</p>
+    <div class="layout-2col">
+      <div>
+        <div class="empty-state hidden" id="customersEmptyState">
+          <p class="empty-title">لا يوجد عملاء بعد</p>
+          <p class="empty-text">أضف عميلا أو حمّل البيانات التجريبية من الإعدادات</p>
+        </div>
+        <div class="cards-list" id="customersList"></div>
+      </div>
+
+      <aside class="detail-panel hidden" id="customerDetail">
+        <div class="detail-header">
+          <div>
+            <h3 class="detail-title" id="customerDetailName">-</h3>
+            <p class="detail-sub" id="customerDetailPhone">-</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseCustomerDetail">إغلاق</button>
+        </div>
+        <p class="detail-notes" id="customerDetailNotes"></p>
+        <div class="detail-stats">
+          <div class="mini-stat"><span>إجمالي الحجوزات</span><strong id="customerDetailTotal">0</strong></div>
+          <div class="mini-stat"><span>إجمالي المدفوع</span><strong><span id="customerDetailSpent">0</span> جنيه</strong></div>
+          <div class="mini-stat"><span>مرات عدم الحضور</span><strong id="customerDetailNoShow">0</strong></div>
+        </div>
+        <div class="detail-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnNewBookingForCustomer">حجز جديد لهذا العميل</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnEditCustomerDetail">تعديل بيانات العميل</button>
+          <a class="btn btn-whatsapp btn-sm hidden" id="customerWhatsappLink" href="#" target="_blank" rel="noopener">مراسلة واتساب</a>
+        </div>
+        <h4 class="section-subtitle">سجل الحجوزات</h4>
+        <div class="cards-list cards-list-compact" id="customerBookingsList"></div>
+        <p class="empty-text hidden" id="customerBookingsEmpty">لا توجد حجوزات سابقة لهذا العميل</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- الخدمات -->
+  <section class="view" id="view-services" data-view-panel="services">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">الخدمات</h2>
+        <p class="view-desc">الأسعار بالجنيه المصري والمدة بالدقائق</p>
+      </div>
+      <div class="view-actions">
+        <button type="button" class="btn btn-primary" id="btnAddService">إضافة خدمة</button>
+      </div>
+    </div>
+    <div class="empty-state hidden" id="servicesEmptyState">
+      <p class="empty-title">لا توجد خدمات بعد</p>
+      <p class="empty-text">أضف أول خدمة مثل كشف أو قص شعر أو حجز ملعب ساعة</p>
+    </div>
+    <div class="cards-grid" id="servicesList"></div>
+  </section>
+
+  <!-- الموارد -->
+  <section class="view" id="view-resources" data-view-panel="resources">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">الموارد</h2>
+        <p class="view-desc">دكتور أو كرسي حلاقة أو ملعب أو غرفة - يتم منع تعارض المواعيد لنفس المورد</p>
+      </div>
+      <div class="view-actions">
+        <button type="button" class="btn btn-primary" id="btnAddResource">إضافة مورد</button>
+      </div>
+    </div>
+    <div class="empty-state hidden" id="resourcesEmptyState">
+      <p class="empty-title">لا توجد موارد بعد</p>
+      <p class="empty-text">أضف موردا واحدا على الأقل قبل إنشاء الحجوزات</p>
+    </div>
+    <div class="cards-grid" id="resourcesList"></div>
+  </section>
+
+  <!-- الإحصائيات -->
+  <section class="view" id="view-stats" data-view-panel="stats">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">الإحصائيات</h2>
+        <p class="view-desc">ملخص أداء النشاط</p>
+      </div>
+      <div class="view-actions">
+        <select class="input" id="statsPeriod">
+          <option value="week">هذا الأسبوع</option>
+          <option value="month">هذا الشهر</option>
+          <option value="all">كل الوقت</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="stats-grid stats-grid-3">
+      <div class="stat-card stat-card-highlight">
+        <span class="stat-label" id="statBookingsLabel">حجوزات الأسبوع</span>
+        <strong class="stat-value" id="statWeekBookings">0</strong>
+      </div>
+      <div class="stat-card stat-card-highlight">
+        <span class="stat-label" id="statRevenueLabel">إيراد الأسبوع</span>
+        <strong class="stat-value"><span id="statWeekRevenue">0</span> جنيه</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">نسبة عدم الحضور</span>
+        <strong class="stat-value"><span id="statNoShowRate">0</span>%</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">نسبة الحضور</span>
+        <strong class="stat-value"><span id="statAttendanceRate">0</span>%</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">الحجوزات الملغية</span>
+        <strong class="stat-value" id="statCancelledCount">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">إجمالي العملاء</span>
+        <strong class="stat-value" id="statTotalCustomers">0</strong>
+      </div>
+    </div>
+
+    <div class="layout-2col">
+      <div class="panel">
+        <h3 class="panel-title">الإيراد حسب المورد</h3>
+        <div class="breakdown-list" id="statsByResource"></div>
+      </div>
+      <div class="panel">
+        <h3 class="panel-title">الحجوزات حسب الخدمة</h3>
+        <div class="breakdown-list" id="statsByService"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الإعدادات والبيانات -->
+  <section class="view" id="view-settings" data-view-panel="settings">
+    <div class="view-header">
+      <div>
+        <h2 class="view-title">الإعدادات والبيانات</h2>
+        <p class="view-desc">بيانات النشاط وقوالب رسائل واتساب والتصدير والاستيراد</p>
+      </div>
+    </div>
+
+    <form class="panel form-panel" id="settingsForm">
+      <h3 class="panel-title">بيانات النشاط</h3>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">اسم النشاط</span>
+          <input type="text" class="input" id="businessNameInput" placeholder="مثال: عيادة د. أحمد سامي">
+        </label>
+        <label class="field">
+          <span class="field-label">نوع النشاط</span>
+          <select class="input" id="businessTypeInput">
+            <option value="clinic">عيادة</option>
+            <option value="salon">صالون</option>
+            <option value="field">ملعب</option>
+            <option value="other">نشاط آخر</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">رقم هاتف النشاط</span>
+          <input type="tel" class="input" id="businessPhoneInput" placeholder="01000000000">
+        </label>
+        <label class="field">
+          <span class="field-label">العنوان</span>
+          <input type="text" class="input" id="businessAddressInput" placeholder="المدينة - المنطقة - الشارع">
+        </label>
+        <label class="field">
+          <span class="field-label">بداية العمل</span>
+          <input type="time" class="input" id="workStartInput" value="09:00">
+        </label>
+        <label class="field">
+          <span class="field-label">نهاية العمل</span>
+          <input type="time" class="input" id="workEndInput" value="22:00">
+        </label>
+      </div>
+
+      <h3 class="panel-title">قوالب رسائل واتساب</h3>
+      <p class="help-text">المتغيرات المتاحة: {العميل} {الخدمة} {التاريخ} {الوقت} {المورد} {السعر} {النشاط}</p>
+      <label class="field">
+        <span class="field-label">رسالة التأكيد</span>
+        <textarea class="input textarea" id="whatsappConfirmTemplate" rows="3"></textarea>
+      </label>
+      <label class="field">
+        <span class="field-label">رسالة التذكير</span>
+        <textarea class="input textarea" id="whatsappReminderTemplate" rows="3"></textarea>
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" id="btnSaveSettings">حفظ الإعدادات</button>
+      </div>
+    </form>
+
+    <div class="panel">
+      <h3 class="panel-title">تصدير واستيراد البيانات</h3>
+      <p class="help-text">يتم حفظ كل البيانات تلقائيا في متصفحك. صدّر نسخة احتياطية بانتظام.</p>
+      <div class="data-actions">
+        <button type="button" class="btn btn-outline" id="btnExportJson">تصدير JSON</button>
+        <button type="button" class="btn btn-outline" id="btnExportCsv">تصدير الحجوزات CSV</button>
+        <label class="btn btn-outline file-label" for="importFile">استيراد JSON</label>
+        <input type="file" class="hidden" id="importFile" accept=".json,application/json">
+        <button type="button" class="btn btn-outline" id="btnLoadDemo">تحميل بيانات تجريبية</button>
+        <button type="button" class="btn btn-danger-outline" id="btnResetData">إعادة تعيين البيانات التجريبية</button>
+        <button type="button" class="btn btn-danger" id="btnClearData">حذف كل البيانات</button>
+      </div>
+      <p class="help-text" id="dataInfo">-</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>يعمل بالكامل بدون إنترنت بعد أول تحميل - البيانات محفوظة على جهازك فقط</p>
+</footer>
+
+<!-- نافذة الحجز -->
+<div class="modal hidden" id="bookingModal" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+  <div class="modal-backdrop" data-close-modal="bookingModal"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 class="modal-title" id="bookingModalTitle">حجز جديد</h3>
+      <button type="button" class="btn btn-ghost btn-sm modal-close" data-close-modal="bookingModal">إغلاق</button>
+    </div>
+    <form id="bookingForm" novalidate>
+      <input type="hidden" id="bookingId">
+      <div class="form-grid">
+        <label class="field field-full">
+          <span class="field-label">العميل *</span>
+          <select class="input" id="bookingCustomer" required></select>
+        </label>
+        <div class="field field-full">
+          <button type="button" class="btn btn-outline btn-sm" id="btnQuickAddCustomer">إضافة عميل جديد بسرعة</button>
+        </div>
+        <label class="field">
+          <span class="field-label">الخدمة *</span>
+          <select class="input" id="bookingService" required></select>
+        </label>
+        <label class="field">
+          <span class="field-label">المورد *</span>
+          <select class="input" id="bookingResource" required></select>
+        </label>
+        <label class="field">
+          <span class="field-label">التاريخ *</span>
+          <input type="date" class="input" id="bookingDate" required>
+        </label>
+        <label class="field">
+          <span class="field-label">الوقت *</span>
+          <input type="time" class="input" id="bookingTime" required>
+        </label>
+        <label class="field">
+          <span class="field-label">المدة بالدقائق *</span>
+          <input type="number" class="input" id="bookingDuration" min="5" step="5" required>
+        </label>
+        <label class="field">
+          <span class="field-label">السعر بالجنيه *</span>
+          <input type="number" class="input" id="bookingPrice" min="0" step="5" required>
+        </label>
+        <label class="field field-full">
+          <span class="field-label">حالة الحجز</span>
+          <select class="input" id="bookingStatus">
+            <option value="confirmed">مؤكد</option>
+            <option value="attended">حضر</option>
+            <option value="noshow">لم يحضر</option>
+            <option value="cancelled">ملغي</option>
+          </select>
+        </label>
+        <label class="field field-full">
+          <span class="field-label">ملاحظات</span>
+          <textarea class="input textarea" id="bookingNotes" rows="2" placeholder="أي تفاصيل إضافية عن الحجز"></textarea>
+        </label>
+      </div>
+      <div class="alert alert-danger hidden" id="bookingConflictWarning"></div>
+      <div class="alert alert-success hidden" id="bookingSuccessMessage"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteBooking">حذف الحجز</button>
+        <span class="modal-actions-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close-modal="bookingModal">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveBooking">حفظ الحجز</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة العميل -->
+<div class="modal hidden" id="customerModal" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+  <div class="modal-backdrop" data-close-modal="customerModal"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="customerModalTitle">إضافة عميل</h3>
+      <button type="button" class="btn btn-ghost btn-sm modal-close" data-close-modal="customerModal">إغلاق</button>
+    </div>
+    <form id="customerForm" novalidate>
+      <input type="hidden" id="customerId">
+      <label class="field">
+        <span class="field-label">اسم العميل *</span>
+        <input type="text" class="input" id="customerName" required placeholder="الاسم بالكامل">
+      </label>
+      <label class="field">
+        <span class="field-label">رقم الهاتف (واتساب) *</span>
+        <input type="tel" class="input" id="customerPhone" required placeholder="01xxxxxxxxx">
+      </label>
+      <label class="field">
+        <span class="field-label">ملاحظات</span>
+        <textarea class="input textarea" id="customerNotes" rows="2"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteCustomer">حذف العميل</button>
+        <span class="modal-actions-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close-modal="customerModal">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveCustomer">حفظ العميل</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة الخدمة -->
+<div class="modal hidden" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+  <div class="modal-backdrop" data-close-modal="serviceModal"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="serviceModalTitle">إضافة خدمة</h3>
+      <button type="button" class="btn btn-ghost btn-sm modal-close" data-close-modal="serviceModal">إغلاق</button>
+    </div>
+    <form id="serviceForm" novalidate>
+      <input type="hidden" id="serviceId">
+      <label class="field">
+        <span class="field-label">اسم الخدمة *</span>
+        <input type="text" class="input" id="serviceName" required placeholder="مثال: كشف عام">
+      </label>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">السعر بالجنيه *</span>
+          <input type="number" class="input" id="servicePrice" min="0" step="5" required>
+        </label>
+        <label class="field">
+          <span class="field-label">المدة بالدقائق *</span>
+          <input type="number" class="input" id="serviceDuration" min="5" step="5" required>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label">وصف مختصر</span>
+        <input type="text" class="input" id="serviceDescription" placeholder="اختياري">
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" id="serviceActive" checked>
+        <span>الخدمة متاحة للحجز</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteService">حذف الخدمة</button>
+        <span class="modal-actions-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close-modal="serviceModal">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveService">حفظ الخدمة</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة المورد -->
+<div class="modal hidden" id="resourceModal" role="dialog" aria-modal="true" aria-labelledby="resourceModalTitle">
+  <div class="modal-backdrop" data-close-modal="resourceModal"></div>
+  <div class="modal-box modal-box-sm">
+    <div class="modal-header">
+      <h3 class="modal-title" id="resourceModalTitle">إضافة مورد</h3>
+      <button type="button" class="btn btn-ghost btn-sm modal-close" data-close-modal="resourceModal">إغلاق</button>
+    </div>
+    <form id="resourceForm" novalidate>
+      <input type="hidden" id="resourceId">
+      <label class="field">
+        <span class="field-label">اسم المورد *</span>
+        <input type="text" class="input" id="resourceName" required placeholder="مثال: د. أحمد سامي / كرسي 1 / ملعب 1">
+      </label>
+      <label class="field">
+        <span class="field-label">النوع</span>
+        <select class="input" id="resourceType">
+          <option value="doctor">دكتور / مختص</option>
+          <option value="chair">كرسي / محطة عمل</option>
+          <option value="field">ملعب</option>
+          <option value="room">غرفة</option>
+          <option value="other">أخرى</option>
+        </select>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" id="resourceActive" checked>
+        <span>المورد متاح للحجز</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btnDeleteResource">حذف المورد</button>
+        <span class="modal-actions-spacer"></span>
+        <button type="button" class="btn btn-ghost" data-close-modal="resourceModal">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveResource">حفظ المورد</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة التأكيد -->
+<div class="modal hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="modal-backdrop"></div>
+  <div class="modal-box modal-box-sm">
+    <h3 class="modal-title" id="confirmTitle">تأكيد الإجراء</h3>
+    <p class="confirm-message" id="confirmMessage">هل أنت متأكد؟</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="btnConfirmNo">تراجع</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmYes">نعم، متأكد</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
