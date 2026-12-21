@@ -115,3 +115,18 @@ clinic-booking-system/
 ## الترخيص
 
 MIT — انظر ملف [LICENSE](LICENSE).
+
+
+---
+
+## 🖼️ Project Snapshot
+
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:11998e,100:38ef7d&height=160&section=header&text=Clinic%20Booking%20System&fontSize=36&fontColor=ffffff&animation=fadeIn" alt="Clinic Booking System cover" width="100%" />
+
+<a href="https://github.com/marbdalftah72-spec/clinic-booking-system"><img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=clinic-booking-system&theme=tokyonight&hide_border=true" alt="Clinic Booking System card" /></a>
+
+**[🌐 Portfolio](https://marbdalftah72-spec.github.io/portfolio/)**
+
+</div>
