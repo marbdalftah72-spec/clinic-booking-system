@@ -11,7 +11,7 @@
 > البيانات لا تغادر جهازك: كل شيء يُحفظ محليًا في متصفحك عبر `localStorage`، مع تصدير واستيراد نسخة احتياطية بصيغة JSON.
 
 بني بواسطة **Ammar Studio** — طالب هندسة ذكاء اصطناعي، مصر.
-[LinkedIn](https://www.linkedin.com/in/ammar-abdelfttah-4279b0325/) · [GitHub](https://github.com/marbdalftah72-spec)
+[LinkedIn](https://www.linkedin.com/in/ammar-abdelfattah-ai/) · [GitHub](https://github.com/marbdalftah72-spec)
 
 ---
 
